@@ -46,6 +46,7 @@ def test_같은_약을_두_번_적으면_알린다(app):
 
 
 def test_사진에서_읽은_약은_이름이_같아도_직접_고르게_한다(app, monkeypatch):
+    pytest.importorskip("cv2")  # requirements-ocr.txt를 설치했을 때만
     import io
 
     from PIL import Image
