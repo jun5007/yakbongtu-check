@@ -1,3 +1,5 @@
+**한국어** | [English](./README_EN.md)
+
 # 약봉투 통합 안전 점검
 
 **Medication bag checker using Korean public drug-safety (DUR) data** · 개인 프로젝트
