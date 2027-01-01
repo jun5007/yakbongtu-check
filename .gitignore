@@ -19,6 +19,7 @@ photos/
 *.png
 *.heic
 *.pdf
+!docs/images/fake_*.jpg
 
 # 파이썬과 편집기
 __pycache__/
