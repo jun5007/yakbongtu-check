@@ -1,5 +1,5 @@
-# 사진 인식에만 필요합니다. 약 이름을 직접 적을 때는 설치하지 않아도 됩니다.
+# ASCII only: pip on Korean Windows reads this file as cp949.
+# Needed only for reading photos. To rerun EXP-003, also: pip install easyocr
 paddleocr>=3.8
 paddlepaddle>=3.3
 pillow>=10
-# EXP-003을 다시 돌릴 때만: pip install easyocr

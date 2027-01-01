@@ -45,6 +45,14 @@ python scripts/build_db.py
 streamlit run app.py
 ```
 
+윈도우에서는 1번 앞에 아래를 먼저 실행하세요. 인식 모델은 한글이 없는 경로에 두는 것이 안전합니다.
+
+```bat
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+set PADDLE_PDX_CACHE_HOME=D:\ocr_models
+```
+
 테스트는 `python -m pytest`, 원본 대조는 `python scripts/verify_against_raw.py`로 실행합니다.
 
 ## 폴더 구조
