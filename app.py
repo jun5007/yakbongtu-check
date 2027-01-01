@@ -7,6 +7,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 from yakcheck import DB_PATH  # noqa: E402
 from yakcheck.check import check, questions  # noqa: E402
+from yakcheck.read_bag import drug_lines, open_photo, read_paddle  # noqa: E402
 from yakcheck.search import ProductSearch  # noqa: E402
 
 NONE = "목록에 없음"
@@ -20,11 +21,32 @@ if not DB_PATH.exists():
 
 engine = st.cache_resource(ProductSearch)()
 
+photos = st.file_uploader("약봉투 사진 (여러 장 가능)", type=["jpg", "jpeg", "png"], accept_multiple_files=True,
+                          help="이름과 병원은 가리고 찍어 주세요. 사진은 저장하지 않습니다.")
+seen = st.session_state.setdefault("seen", {})  # 같은 사진을 다시 읽지 않도록 읽은 글자만 잠시 보관
+for gone in set(seen) - {p.file_id for p in photos}:
+    del seen[gone]
+from_photo = []
+for p in photos:
+    if p.file_id not in seen:
+        try:
+            with st.spinner(f"{p.name} 읽는 중 (처음에는 모델을 내려받느라 오래 걸립니다)"):
+                seen[p.file_id] = [t for t, _ in drug_lines(read_paddle(open_photo(p)), engine)]
+        except ImportError:
+            st.error("사진 인식 도구가 없습니다. `pip install -r requirements-ocr.txt`를 실행하세요.")
+            break
+    if not seen[p.file_id]:
+        st.warning(f"{p.name}: 약 이름을 찾지 못했습니다. 아래에 직접 적어 주세요.")
+    from_photo += seen[p.file_id]
+if from_photo:
+    st.info(f"사진에서 약 이름으로 보이는 줄 {len(from_photo)}개를 읽었습니다. "
+            "빠진 약이 없는지 약봉투와 꼭 비교하고, 빠졌으면 아래에 적어 주세요.")
+
 text = st.text_area("약 이름을 한 줄에 하나씩 적어 주세요", height=160,
                     placeholder="사이폴주\n로슈바정20mg")
 age = st.number_input("드시는 분의 만 나이", 0, 120, value=None, placeholder="예: 72")
 
-typed = [x.strip() for x in text.splitlines() if x.strip()]
+typed = from_photo + [x.strip() for x in text.splitlines() if x.strip()]
 lines = list(dict.fromkeys(typed))
 if lines:
     st.subheader("이 약이 맞나요?")
@@ -33,7 +55,8 @@ picked, unknown, waiting = [], [], []
 for line in lines:
     cands = engine.find(line)
     labels = {c.name: c for c in cands}
-    exact = bool(cands) and cands[0].score == 1.0
+    # 사진은 '5mg'을 '2.5mg'처럼 잘못 읽을 수 있으므로 이름이 같아도 사람이 고르게 한다
+    exact = bool(cands) and cands[0].score == 1.0 and line not in from_photo
     choice = st.radio(line, [*labels, NONE], index=0 if exact else None, key=f"pick-{line}",
                       captions=[*(c.ingredient for c in cands), "이 약은 점검하지 못합니다"])
     if choice is None:

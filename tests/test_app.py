@@ -43,3 +43,19 @@ def test_같은_약을_두_번_적으면_알린다(app):
     app.text_area[0].set_value("가나주\n가나주").run()
     app.button[0].click().run()
     assert "두 번 이상" in shown(app)
+
+
+def test_사진에서_읽은_약은_이름이_같아도_직접_고르게_한다(app, monkeypatch):
+    import io
+
+    from PIL import Image
+
+    from yakcheck import read_bag
+    monkeypatch.setattr(read_bag, "read_paddle", lambda image: [
+        read_bag.Word("가나주(에이)정", 0, 0, 90, 20), read_bag.Word("다라정20mg", 0, 50, 90, 70)])
+    buf = io.BytesIO()
+    Image.new("RGB", (50, 50)).save(buf, "PNG")
+    app.file_uploader[0].upload("bag.png", buf.getvalue(), "image/png").run()
+    assert not app.exception
+    assert any(r.label == "다라정20mg" and r.value is None for r in app.radio)
+    assert not app.button
