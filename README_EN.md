@@ -145,3 +145,6 @@ This is a personal project, not a competition entry. I chose the topic and defin
 ## Terms of Use
 
 No open-source license has been assigned. Please ask before reusing the code. Public data is subject to each provider's terms, and external libraries to their own licenses.
+
+### Ingredient coverage preparation (2027-01-01)
+The [MFDS drug approval API](https://www.data.go.kr/data/15095677/openapi.do) can supply ingredient data, but authenticated records have not been acquired. A read-only audit tool accepts a locally authorized UTF-8 CSV with `item,ingredient`, checks exact nine-digit product IDs, and reports possible missing fills, conflicts, unmatched IDs and differences from known text by product type. Run `python scripts/audit_ingredient_export.py --db data/processed/dur.sqlite --csv data/raw/authorized_ingredients.csv`. Three synthetic tests passed; no database changes, real coverage improvements, clinical validation or real-photo OCR evaluation are claimed.
