@@ -1,4 +1,4 @@
-"""공공데이터포털에서 DUR 원본 파일을 내려받는다. 로그인과 인증키가 필요 없다."""
+"""공공데이터포털에서 DUR 목록과 의약품표준코드 원본 파일을 내려받는다. 로그인과 인증키가 필요 없다."""
 import http.client
 import json
 import re
@@ -9,7 +9,8 @@ from pathlib import Path
 
 RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
 BASE = "https://www.data.go.kr"
-FILES = {"15127983": "hira_dur.zip", "15089525": "kids_interactions.csv"}
+FILES = {"15127983": "hira_dur.zip", "15089525": "kids_interactions.csv",
+         "15067462": "standard_codes.csv"}
 
 
 def get(url, tries=12):

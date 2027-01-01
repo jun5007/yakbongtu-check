@@ -43,7 +43,7 @@ while len(clean) < N:
 
 def run(p):
     a, b = sorted(p)
-    return check([(a, (a,)), (b, (b,))])
+    return [f for f in check([(a, (a,)), (b, (b,))]) if f.kind == "병용금기"]
 
 
 hit = sum(bool(run(p)) and run(p)[0].reason.strip() in truth[p] for p in pairs)

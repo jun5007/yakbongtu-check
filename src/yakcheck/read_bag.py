@@ -92,7 +92,7 @@ def join_words(words):
 
 
 HANGUL = re.compile(r"[가-힣]")
-MIN_LINE_SCORE = 0.35
+MIN_LINE_SCORE = 0.5  # 0.45 아래면 "실온 보관", "내복약"이 약으로 잡히고, 0.6부터는 약을 놓친다 (EXP-008)
 
 
 def drug_lines(words, engine, min_score=MIN_LINE_SCORE):
