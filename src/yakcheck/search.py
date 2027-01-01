@@ -33,10 +33,15 @@ def normalize(text):
     return re.sub(r"[^0-9a-z가-힣.]", "", t)
 
 
+def _pieces(s, sizes):
+    s = f" {s} "
+    return [g for n in sizes for i in range(len(s) - n + 1) if (g := s[i:i + n]).strip()]
+
+
 def grams(key):
-    """앞뒤에 공백을 붙인 1~3글자 조각. 공백 하나짜리 조각은 아무 이름과도 겹치므로 뺀다."""
-    s = f" {key} "
-    return [g for n in (1, 2, 3) for i in range(len(s) - n + 1) if (g := s[i:i + n]).strip()]
+    """글자 1~3개 조각과 자모 3개 조각. 사진에서는 '렉'을 '텍'으로 읽는 식으로 자모만 틀리는 일이 많다."""
+    jamo = unicodedata.normalize("NFD", key)
+    return _pieces(key, (1, 2, 3)) + ["j" + g for g in _pieces(jamo, (3,))]
 
 
 class ProductSearch:
