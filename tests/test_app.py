@@ -26,8 +26,26 @@ def shown(at):
         str(t.value.to_dict()) for t in at.table)
 
 
+def select_candidates(app):
+    """사용자 선택을 명시적으로 모사한다."""
+    for radio in app.radio:
+        if radio.value is None:
+            radio.set_value(radio.options[0]).run()
+
+
+def test_정확히_일치해도_직접_선택해야_한다(app):
+    app.text_area[0].set_value("가나주\n다라정20mg").run()
+    assert all(radio.value is None for radio in app.radio)
+    assert not app.button
+    app.radio[0].set_value(app.radio[0].options[0]).run()
+    assert app.radio[1].value is None and not app.button
+    app.radio[1].set_value(app.radio[1].options[0]).run()
+    assert app.button
+
+
 def test_금기를_찾아_보여준다(app):
     app.text_area[0].set_value("가나주\n다라정20mg").run()
+    select_candidates(app)
     app.button[0].click().run()
     assert not app.exception
     assert "새 설명" in shown(app) and "나이를 적지 않아" in shown(app)
@@ -43,6 +61,7 @@ def test_틀린_이름은_사용자가_골라야_점검한다(app):
 
 def test_같은_약을_두_번_적으면_알린다(app):
     app.text_area[0].set_value("가나주\n가나주").run()
+    select_candidates(app)
     app.button[0].click().run()
     assert "두 번 이상" in shown(app)
 
@@ -66,6 +85,7 @@ def test_사진에서_읽은_약은_이름이_같아도_직접_고르게_한다(
 
 def test_받은_곳을_나눠_적으면_목록에_함께_나온다(app):
     app.text_area[0].set_value("#내과\n가나주\n# 정형외과\n가나주\n하거시럽").run()
+    select_candidates(app)
     app.button[0].click().run()
     assert not app.exception
     out = shown(app)
