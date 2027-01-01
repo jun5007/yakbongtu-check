@@ -4,9 +4,9 @@
 
 **Medication bag checker using Korean public drug-safety (DUR) data** · Individual project
 
-The app gathers medicines from several clinics and pharmacies into one list, from photos or typed names, finds registered contraindications and cautions with their public-data source, and prepares questions for the pharmacist. This is a personal project, not a competition entry.
+The app gathers medicines from several clinics and pharmacies into one list, from photos or typed names, finds registered contraindications and cautions with their public-data source, and prepares questions for the pharmacist. This is an individual self-directed learning project, not a competition entry or capstone.
 
-> **This is not a diagnosis or a prescription.** An empty result does not mean the drugs are safe. It means no registered information was found. Do not stop taking a medicine on your own; ask a doctor or pharmacist.
+> **This is not a diagnosis or a prescription.** An empty result does not mean the drugs are safe. It may indicate no registered information was found or that data were insufficient. Do not stop taking a medicine on your own; ask a doctor or pharmacist.
 
 ![Result screen after reading a mock medication bag](docs/images/result.png)
 
@@ -20,8 +20,8 @@ The bag in this example is a mock-up made for practice, not a real prescription.
 | Data | 46,850 licensed drugs (HIRA standard codes) and DUR (Drug Utilization Review) rules, including 514,396 contraindicated pairs, stored separately and linked by code |
 | Checks | Contraindicated pairs, age restrictions, cautions for older adults, duplicate ingredients, duplicate NSAIDs, same drug class |
 | Output | One medicine list showing where each drug came from, questions for the pharmacist, a printable summary |
-| What worked | Search coverage of over-the-counter drugs rose from 6.9% to 100%, and contraindication checks match the source data |
-| What did not | **For 81.9% of over-the-counter drugs there is no ingredient data, so contraindications cannot be checked; whether the app helps in practice has not been established** |
+| What worked | OTC name-catalog inclusion rose from 6.9% to 100% in the standard-code snapshot; 600 sampled pairs matched the source |
+| What did not | **For 81.9% of over-the-counter items there is insufficient data to check contraindications; whether the app helps in practice has not been established** |
 
 ## How It Works
 
@@ -64,7 +64,7 @@ Each drug gets a separate status, so that "unknown" is never shown as "none".
 | Mock bags (hard conditions), top 3 | 50/51 | 56/56 (different bags) | EXP-003, 008 |
 | Contraindicated / other pairs matching the source | 300/300, 300/300 | 300/300, 300/300 | EXP-002 |
 
-Name search was measured with artificial typos, and photo reading with computer-drawn mock bags. **Performance on real medication bags has not been measured.** Methods and limits are in the [experiment log](docs/04_experiments/EXPERIMENT_TRACKING.md) (Korean).
+Name search was measured with artificial typos, and photo reading with computer-drawn mock bags. The 100% figure is name-catalog inclusion in the standard-code snapshot, not real-world identification or safety-check accuracy. Four of 900 synthetic queries (about 0.4%) were incorrectly auto-selected when a typo exactly matched another product. Verify the product and strength yourself. **Performance on real medication bags has not been measured.** Methods and limits are in the [experiment log](docs/04_experiments/EXPERIMENT_TRACKING.md) (Korean).
 
 ## What I Learned from Using It
 
@@ -92,7 +92,7 @@ Python, pandas, scikit-learn (TF-IDF), RapidFuzz (edit distance), PaddleOCR, SQL
 
 ## Run
 
-These commands are for the Windows Command Prompt. Installation, the app and photo reading were checked on Windows with Python 3.11; downloading and preparing the data were checked on Linux.
+These commands are for the Windows Command Prompt. V1 installation, app execution and photo reading were checked on Windows with Python 3.11. V2 data preparation and automated tests were checked on Linux; the full V2 Windows run is unverified.
 
 ```bat
 py -3.11 -m venv .venv
@@ -118,14 +118,14 @@ python scripts\verify_against_raw.py
 python scripts\verify_peers.py
 ```
 
-The automated tests use a small dataset of made-up drug names and replace the photo-reading model with fixed output. The other two commands need the downloaded data; they compare the app's results with the source files and check the method of extending rules by ingredient code.
+V2 development-environment results record 69 passing tests; the [post-merge GitHub Actions run](https://github.com/jun5007/yakbongtu-check/actions/runs/53128522415) (Ubuntu/Python 3.11) reports 68 passed, one skipped. The automated tests use a small dataset of made-up drug names and replace the photo-reading model with fixed output. The other two commands need the downloaded data; they compare the app's results with the source files and check the method of extending rules by ingredient code.
 
 ## Limitations
 
-- 81.9% of over-the-counter drugs and 42.2% of prescription drugs are shown as "not enough data", because the public file has no ingredient names. Overlaps between a cold remedy and a painkiller, for example, may be missed.
+- 81.9% of over-the-counter drugs and 42.2% of prescription drugs are shown as "not enough data", due to missing ingredient information and rule-linkage limitations. Overlaps between a cold remedy and a painkiller, for example, may be missed.
 - For 1,242 items outside the DUR lists, the app shows the rules of other products with the same ingredient code, and says so in the result.
 - The drug-class check compares ATC codes and is not the official DUR therapeutic-duplication check. Pregnancy and dosage cautions are not checked.
-- HIRA's own medication-history service is more accurate for prescription drugs ([comparison](docs/01_planning/PLAN.md), Korean).
+- HIRA offers its own medication-history service; no direct comparison of current features or accuracy was conducted ([comparison](docs/01_planning/PLAN.md), Korean).
 - Other services already find contraindicated drugs from photos of prescriptions or medication bags ([comparison](docs/01_planning/PLAN.md), Korean).
 
 ## Structure
