@@ -17,11 +17,13 @@ def app(db, monkeypatch):
     monkeypatch.setattr(yakcheck, "DB_PATH", db)
     monkeypatch.setattr(search_mod.ProductSearch.__init__, "__defaults__", (db,))
     monkeypatch.setattr(check_mod.check, "__defaults__", (None, db))
+    monkeypatch.setattr(check_mod.as_of, "__defaults__", (db,))
     return AppTest.from_file(APP, default_timeout=20).run()
 
 
 def shown(at):
-    return " ".join(e.value for k in ("text", "info", "warning") for e in getattr(at, k))
+    return " ".join(e.value for k in ("text", "info", "warning") for e in getattr(at, k)) + " ".join(
+        str(t.value.to_dict()) for t in at.table)
 
 
 def test_금기를_찾아_보여준다(app):
@@ -58,5 +60,24 @@ def test_사진에서_읽은_약은_이름이_같아도_직접_고르게_한다(
     Image.new("RGB", (50, 50)).save(buf, "PNG")
     app.file_uploader[0].upload("bag.png", buf.getvalue(), "image/png").run()
     assert not app.exception
-    assert any(r.label == "다라정20mg" and r.value is None for r in app.radio)
+    assert any(r.label.startswith("다라정20mg [") and r.value is None for r in app.radio)
     assert not app.button
+
+
+def test_받은_곳을_나눠_적으면_목록에_함께_나온다(app):
+    app.text_area[0].set_value("#내과\n가나주\n# 정형외과\n가나주\n하거시럽").run()
+    app.button[0].click().run()
+    assert not app.exception
+    out = shown(app)
+    assert "내과, 정형외과" in out and "두 번 이상" in out
+    assert "데이터 부족으로 확인 불가" in out and "현재 데이터에서 해당하는 DUR 규칙이 발견되지 않음" in out
+
+
+def test_이름이_같은_약이_여럿이면_회사를_보고_고르게_한다(app):
+    app.text_area[0].set_value("타파정").run()
+    assert app.radio[0].options == ["타파정 (갑)", "타파정 (을)", "목록에 없음"] and app.radio[0].value is None
+
+
+def test_후보가_없으면_식별_불가(app):
+    app.text_area[0].set_value("zzz").run()
+    assert "식별 불가" in app.radio[0].label

@@ -15,7 +15,7 @@ from yakcheck.search import ProductSearch  # noqa: E402
 p = argparse.ArgumentParser()
 p.add_argument("engines", nargs="+", choices=ENGINES)
 p.add_argument("--bags", type=int, default=12)
-p.add_argument("--start", type=int, default=2000, help="개발은 0번대, 최종 평가는 2000번대")
+p.add_argument("--start", type=int, default=2000, help="개발은 0번대, 평가는 2000번대(EXP-003)와 3000번대(EXP-008)")
 p.add_argument("--min-score", type=float, default=MIN_LINE_SCORE)
 p.add_argument("--show", action="store_true", help="틀린 것 보기")
 a = p.parse_args()
