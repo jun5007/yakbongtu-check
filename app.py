@@ -54,7 +54,6 @@ for row in filter(None, map(str.strip, text.splitlines())):
         place = row.lstrip("# ") or "직접 입력"
     else:
         entries.append((row, place))
-photo_lines = {x for x, _ in from_photo}
 places = {}
 for line, where in entries:
     places.setdefault(line, []).append(where)
@@ -76,15 +75,14 @@ def label(c, cands):
 
 if places:
     st.subheader("이 약이 맞나요?")
-    st.caption("약봉투에 적힌 이름과 용량까지 같은 것을 골라 주세요. 없으면 '목록에 없음'을 고르세요.")
+    st.caption("직접 적은 이름이 정확히 일치해도 자동 확정하지 않습니다. 약봉투에 적힌 제품명, 함량, 제조사를 확인하여 직접 골라 주세요. 없으면 '목록에 없음'을 고르세요.")
 picked, unknown, waiting = {}, [], []  # picked: {표시 이름: (후보, 받은 곳들)}
 for line, where in places.items():
     cands = engine.find(line)
     options = {label(c, cands): c for c in cands}
-    # 사진은 '5mg'을 '2.5mg'처럼 잘못 읽을 수 있으므로 이름이 같아도 사람이 고르게 한다
-    sure = line not in photo_lines and engine.sure(line) is not None
-    state = "의약품 확인 완료" if sure else "후보 여러 개" if cands else "식별 불가"
-    choice = st.radio(f"{line} [{state}]", [*options, NONE], index=0 if sure or not cands else None, key=f"pick-{line}",
+    # 직접 입력한 오타도 다른 실제 품목명과 같아질 수 있다. 후보가 있으면 항상 명시적 선택을 요구한다.
+    state = "일치 후보" if any(c.score == 1.0 for c in cands) else "유사 후보" if cands else "식별 불가"
+    choice = st.radio(f"{line} [{state}]", [*options, NONE], index=None if cands else 0, key=f"pick-{line}",
                       captions=[*map(describe, options.values()), "이 약은 점검하지 못합니다"])
     if choice is None:
         waiting.append(line)
