@@ -45,7 +45,7 @@ Each drug gets a separate status, so that "unknown" is never shown as "none".
 | Risk | Safeguard |
 |---|---|
 | AI makes up a risk judgment | Alerts come only from the public lists; AI is not used to judge risk |
-| A misread photo leads to the wrong drug | Names read from a photo are never confirmed automatically; the user picks the product |
+| A misread photo or typed typo leads to the wrong drug | Candidates are never confirmed automatically, even for a unique exact manual match; the user picks the product |
 | A drug in the photo is missed | The app shows how many lines it read and asks the user to compare them with the bag |
 | No alert is taken to mean safe | The app says that an empty result does not mean the drugs are safe, and marks drugs with unknown ingredients as "not enough data" |
 | Drugs with a different strength or maker are treated as the same | Each licensed item is kept separate; when several share a name, the user chooses by maker and strength |
@@ -64,7 +64,7 @@ Each drug gets a separate status, so that "unknown" is never shown as "none".
 | Mock bags (hard conditions), top 3 | 50/51 | 56/56 (different bags) | EXP-003, 008 |
 | Contraindicated / other pairs matching the source | 300/300, 300/300 | 300/300, 300/300 | EXP-002 |
 
-Name search was measured with artificial typos, and photo reading with computer-drawn mock bags. The 100% figure is name-catalog inclusion in the standard-code snapshot, not real-world identification or safety-check accuracy. Four of 900 synthetic queries (about 0.4%) were incorrectly auto-selected when a typo exactly matched another product. Verify the product and strength yourself. **Performance on real medication bags has not been measured.** Methods and limits are in the [experiment log](docs/04_experiments/EXPERIMENT_TRACKING.md) (Korean).
+Name search was measured with artificial typos, and photo reading with computer-drawn mock bags. The 100% figure is name-catalog inclusion in the standard-code snapshot, not real-world identification or safety-check accuracy. In the original V2 evaluation, four of 900 synthetic queries (about 0.4%) were incorrectly auto-selected when a typo exactly matched another product. The current change requires explicit product selection even for an exact manually entered name. New real-user identification accuracy has not been measured. Verify the product and strength yourself. **Performance on real medication bags has not been measured.** Methods and limits are in the [experiment log](docs/04_experiments/EXPERIMENT_TRACKING.md) (Korean).
 
 ## What I Learned from Using It
 
