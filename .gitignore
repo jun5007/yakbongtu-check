@@ -1,0 +1,33 @@
+# 비밀정보
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# 데이터와 모델 (scripts/download_data.py로 다시 받음)
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+models/
+
+# 약봉투 사진: 이름과 병원이 찍혀 있으므로 절대 올리지 않음
+photos/
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.pdf
+
+# 파이썬과 편집기
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
