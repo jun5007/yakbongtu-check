@@ -4,7 +4,7 @@
 
 **Medication bag checker using Korean public drug-safety (DUR) data** · Individual project
 
-Photograph medication bags from several clinics, or type the drug names, and the app lists combinations that should not be taken together and drugs that need caution in older adults, with the public-data source for each alert.
+Photograph medication bags from several clinics, or type the drug names, and the app lists combinations that should not be taken together and drugs that need caution in older adults, with the public-data source for each alert. This is a personal project, not a competition entry.
 
 > **This is not a diagnosis or a prescription.** An empty result does not mean the drugs are safe. It means no registered information was found. Do not stop taking a medicine on your own; ask a doctor or pharmacist.
 
@@ -126,7 +126,7 @@ docs/                plan, data notes, experiment log, retrospective, contributi
 
 ## Contribution and AI Use
 
-This is an individual project. I chose the topic and direction, installed and used the app myself, and found errors and limitations. Claude was used for data research, code, tests, measurements and documentation. An itemized record is in the [contribution log](docs/CONTRIBUTION_LOG.md) (Korean).
+This is a personal project, not a competition entry. I chose the topic and direction, installed and used the app myself, and found errors and limitations. Claude was used for data research, code, tests, measurements and documentation. An itemized record is in the [contribution log](docs/CONTRIBUTION_LOG.md) (Korean).
 
 ## Terms of Use
 
